@@ -271,6 +271,78 @@ body {
   margin-top: 0;
 }
 
+.video-container {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+  height: 0;
+  overflow: hidden;
+  margin: 20px 0;
+  background: #000;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.video-embed-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.video-embed-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.video-fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  color: white;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 20px;
+  border-radius: 8px;
+  display: none;
+  z-index: 2;
+}
+
+.video-fallback p {
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+.video-fallback a {
+  display: inline-block;
+  background: var(--primary-orange);
+  color: white;
+  padding: 10px 20px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.3s ease;
+}
+
+.video-fallback a:hover {
+  background: var(--secondary-orange);
+}
+
+/* Show fallback if iframe is blocked */
+.video-embed-container iframe[src=""] + .video-fallback,
+.video-embed-container iframe[src="about:blank"] + .video-fallback {
+  display: block;
+}
+
 .hero-background {
   position: absolute;
   top: 0;
@@ -756,5 +828,206 @@ body {
 
   .products-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Demo Request Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  backdrop-filter: blur(5px);
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.demo-modal {
+  background: var(--white);
+  border-radius: 12px;
+  width: 100%;
+  max-width: 500px;
+  padding: 2.5rem;
+  position: relative;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.4s ease-out;
+  margin: 1rem;
+}
+
+@keyframes slideUp {
+  from { 
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to { 
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Modal Header */
+.modal-header {
+  position: relative;
+  padding: 1.5rem 2.5rem 1rem;
+  margin: -2.5rem -2.5rem 1.5rem -2.5rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.close-modal {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: var(--medium-grey);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  line-height: 1;
+  padding: 0.5rem;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-modal:hover {
+  color: var(--primary-orange);
+  background-color: rgba(255, 107, 53, 0.1);
+}
+
+.demo-modal h2 {
+  color: var(--dark-grey);
+  margin: 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  padding-right: 2rem;
+}
+
+.modal-subtitle {
+  color: var(--medium-grey);
+  margin-bottom: 2rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.demo-form .form-group {
+  margin-bottom: 1.5rem;
+}
+
+.demo-form label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: var(--dark-grey);
+  font-size: 0.95rem;
+}
+
+.demo-form input,
+.demo-form select {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--light-grey);
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  background-color: var(--white);
+}
+
+.demo-form input:focus,
+.demo-form select:focus {
+  outline: none;
+  border-color: var(--primary-orange);
+  box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+}
+
+.demo-form select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23546E7A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  padding-right: 2.5rem;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 1rem;
+  background: var(--primary-orange);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 0.5rem;
+}
+
+.submit-btn:hover {
+  background: var(--secondary-orange);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+}
+
+.privacy-notice {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--medium-grey);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.privacy-notice a {
+  color: var(--primary-orange);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.privacy-notice a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive adjustments for modal */
+@media (max-width: 768px) {
+  .demo-modal {
+    width: 90%;
+    padding: 2rem 1.5rem;
+  }
+  
+  .demo-modal h2 {
+    font-size: 1.5rem;
+  }
+  
+  .modal-subtitle {
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .demo-modal {
+    padding: 1.5rem 1rem;
+  }
+  
+  .demo-modal h2 {
+    font-size: 1.3rem;
+  }
+  
+  .modal-subtitle {
+    font-size: 0.9rem;
   }
 }

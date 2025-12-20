@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './LandingPage.css';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const LandingPage = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -8,6 +8,17 @@ const LandingPage = () => {
   const [isSolutionsDropdownOpen, setIsSolutionsDropdownOpen] = useState(false);
   const [isProductsDropdownOpen, setIsProductsDropdownOpen] = useState(false);
   const [isIndustriesDropdownOpen, setIsIndustriesDropdownOpen] = useState(false);
+  const [showDemoModal, setShowDemoModal] = useState(false);
+  const [showVideoModal, setShowVideoModal] = useState(false);
+  const [showSignupModal, setShowSignupModal] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    company: '',
+    email: '',
+    phone: '',
+    interest: ''
+  });
+  const modalRef = useRef(null);
 
   const slides = [
     {
@@ -47,17 +58,66 @@ const LandingPage = () => {
       if (isProductsDropdownOpen && !event.target.closest('.products-dropdown')) {
         setIsProductsDropdownOpen(false);
       }
+      if (showDemoModal && modalRef.current && !modalRef.current.contains(event.target) && !event.target.closest('.nav-cta')) {
+        setShowDemoModal(false);
+      }
     };
 
-    document.addEventListener('click', handleClickOutside);
-    return () => document.removeEventListener('click', handleClickOutside);
-  }, [isSolutionsDropdownOpen, isProductsDropdownOpen]);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isSolutionsDropdownOpen, isProductsDropdownOpen, showDemoModal]);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const navigate = useNavigate();
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    // Here you would typically send the form data to your backend
+    console.log('Form submitted:', formData);
+    
+    // Navigate to dashboard and pass the user's name in the state
+    navigate('/dashboard', { state: { userName: formData.name || 'User' } });
+    
+    // Close the appropriate modal
+    if (showDemoModal) setShowDemoModal(false);
+    if (showSignupModal) setShowSignupModal(false);
+    
+    // Reset form
+    setFormData({
+      name: '',
+      company: '',
+      email: '',
+      phone: '',
+      interest: '',
+    });
+  };
+
+  const handleStartTrial = () => {
+    setShowSignupModal(true);
+  };
+
+  const handleWatchDemo = () => {
+    setShowVideoModal(true);
+  };
+
+  const closeModal = () => {
+    setShowDemoModal(false);
+    setShowVideoModal(false);
+    setShowSignupModal(false);
+  };
 
   const products = [
-    { name: "Lynkit WMS", icon: "🏭", description: "Warehouse Management" },
+    { name: "Lynkit WMS", icon: "📦", description: "Warehouse Management" },
     { name: "Lynkit TMS", icon: "🚚", description: "Transport Management" },
-    { name: "Lynkit FMS", icon: "📦", description: "Fleet Management" },
-    { name: "Lynkit LMD", icon: "📍", description: "Last Mile Delivery" },
+    { name: "Lynkit FMS", icon: "🚛", description: "Fleet Management" },
+    { name: "Lynkit LMD", icon: "📦➡️", description: "Last Mile Delivery" },
     { name: "Lynkit Analytics", icon: "📊", description: "Business Intelligence" },
     { name: "Lynkit API", icon: "🔗", description: "Integration Platform" }
   ];
@@ -113,7 +173,7 @@ const LandingPage = () => {
             <Link to="/industries" className="nav-link">Industries</Link>
             <Link to="/resources" className="nav-link">Resources</Link>
             <Link to="/about" className="nav-link">About</Link>
-            <button className="nav-cta">Request Demo</button>
+            <button className="nav-cta" onClick={() => setShowDemoModal(true)}>Request Demo</button>
           </div>
           
           <div className="nav-toggle" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
@@ -180,8 +240,8 @@ const LandingPage = () => {
               </div>
             </div>
             <div className="hero-actions">
-              <button className="cta-primary">Start Free Trial</button>
-              <button className="cta-secondary">Watch Demo</button>
+              <button className="cta-primary" onClick={handleStartTrial}>Start Free Trial</button>
+              <button className="cta-secondary" onClick={handleWatchDemo}>Watch Demo</button>
             </div>
           </div>
         </div>
@@ -215,6 +275,185 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Video Demo Modal */}
+      {showVideoModal && (
+        <div className="modal-overlay">
+          <div className="demo-modal video-modal" ref={modalRef}>
+            <div className="modal-header">
+              <h2>Watch Our Demo</h2>
+              <button className="close-modal" onClick={closeModal}>×</button>
+            </div>
+            <div className="video-container">
+              {/* Replace this with your actual video embed code */}
+              <div className="video-embed-container">
+                <iframe 
+                  width="100%" 
+                  height="400" 
+                  src="https://www.youtube.com/embed/4OPvn69NW4s?autoplay=1" 
+                  title="Product Demo" 
+                  frameBorder="0" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                  allowFullScreen>
+                </iframe>
+                <div className="video-fallback">
+                  <p>Having trouble viewing the video? </p>
+                  <a href="https://www.youtube.com/watch?v=4OPvn69NW4s" target="_blank" rel="noopener noreferrer">
+                    Watch on YouTube
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Signup Modal */}
+      {showSignupModal && (
+        <div className="modal-overlay">
+          <div className="demo-modal" ref={modalRef}>
+            <div className="modal-header">
+              <h2>Start Your Free Trial</h2>
+              <button className="close-modal" onClick={closeModal}>×</button>
+            </div>
+            <p className="modal-subtitle">Create your account to start your free 14-day trial. No credit card required.</p>
+            <form onSubmit={handleSubmit} className="demo-form">
+              <div className="form-group">
+                <label htmlFor="signup-name">Full Name *</label>
+                <input
+                  type="text"
+                  id="signup-name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="signup-email">Work Email *</label>
+                <input
+                  type="email"
+                  id="signup-email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="signup-company">Company Name *</label>
+                <input
+                  type="text"
+                  id="signup-company"
+                  name="company"
+                  value={formData.company}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="signup-password">Create Password *</label>
+                <input
+                  type="password"
+                  id="signup-password"
+                  name="password"
+                  required
+                />
+              </div>
+              <button type="submit" className="submit-btn">Start Free Trial</button>
+              <p className="privacy-notice">By signing up, you agree to our <a href="/terms">Terms of Service</a> and <a href="/privacy">Privacy Policy</a>.</p>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Demo Request Modal */}
+      {showDemoModal && (
+        <div className="modal-overlay">
+          <div className="demo-modal" ref={modalRef}>
+            <div className="modal-header">
+              <h2>Request a Demo</h2>
+              <button className="close-modal" onClick={closeModal}>×</button>
+            </div>
+            <p className="modal-subtitle">Fill out the form below and our team will contact you shortly to schedule a demo.</p>
+            
+            <form onSubmit={handleSubmit} className="demo-form">
+              <div className="form-group">
+                <label htmlFor="name">Full Name *</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              
+              <div className="form-group">
+                <label htmlFor="company">Company Name *</label>
+                <input
+                  type="text"
+                  id="company"
+                  name="company"
+                  value={formData.company}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              
+              <div className="form-group">
+                <label htmlFor="email">Work Email *</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
+              
+              <div className="form-group">
+                <label htmlFor="phone">Phone Number (Optional)</label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                />
+              </div>
+              
+              <div className="form-group">
+                <label htmlFor="interest">What are you interested in? *</label>
+                <select
+                  id="interest"
+                  name="interest"
+                  value={formData.interest}
+                  onChange={handleInputChange}
+                  required
+                >
+                  <option value="">Select an option</option>
+                  <option value="warehouse">Warehouse Management</option>
+                  <option value="transport">Transport Management</option>
+                  <option value="fleet">Fleet Management</option>
+                  <option value="lastmile">Last Mile Delivery</option>
+                  <option value="analytics">Analytics & Reporting</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              
+              <button type="submit" className="submit-btn">Request Demo</button>
+              
+              <p className="privacy-notice">
+                By submitting this form, you agree to our <a href="/privacy">Privacy Policy</a> and 
+                consent to being contacted by our team.
+              </p>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
